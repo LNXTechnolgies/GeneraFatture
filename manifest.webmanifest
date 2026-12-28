@@ -1,6 +1,6 @@
 {
-  "name": "Generatore di Fatture — LNX Technologies",
-  "short_name": "Fatture LNX",
+  "name": "LNX FACTURES",
+  "short_name": "LNX FACTURES",
   "description": "Genera fatture in PDF e XML (SDI) da telefono, tablet e computer.",
   "id": "./",
   "start_url": "./",

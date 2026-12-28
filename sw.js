@@ -1,4 +1,4 @@
-/* Service Worker — Generatore di Fatture LNX Technologies (PWA)
+/* Service Worker — LNX FACTURES (PWA)
    Strategia:
    - App shell (index, logo, icone, manifest): cache-first, aggiornata in background.
    - Navigazioni: network-first con fallback alla pagina in cache (funziona offline).
@@ -6,7 +6,7 @@
    Per aggiornare la cache: cambia CACHE_VERSION. */
 'use strict';
 
-const CACHE_VERSION = 'fatture-lnx-v1';
+const CACHE_VERSION = 'fatture-lnx-v2';
 
 const APP_SHELL = [
   './',

@@ -1,0 +1,45 @@
+PERSONALIZZARE L'APP PER UN CLIENTE
+=====================================
+Tutto si cambia da 2 punti: il blocco AZIENDA in index.html e il file logo.
+Non serve toccare il resto del codice.
+
+1) DATI DEL CLIENTE (fattura, XML SDI e riga in fondo alla pagina)
+------------------------------------------------------------------
+Apri index.html e cerca il blocco "PERSONALIZZAZIONE" (inizio dello script,
+circa riga 730). Compila i campi:
+  ragioneSociale  nome/ragione sociale dell'azienda (intestazione fattura)
+  indirizzo, cap, citta, provincia
+  piva, codiceFiscale
+  telefono, email, pec, sdi
+  iban, banca     (mostrati in fattura solo per pagamenti con bonifico)
+Lascia vuoti i campi che non vuoi mostrare.
+
+2) NOME DELL'APP
+----------------
+- Nel blocco AZIENDA: nomeApp (titolo in alto e titolo della scheda)
+- Nel file manifest.webmanifest: name e short_name
+  (sono il nome con cui l'app si installa sulla Home del telefono)
+
+3) LOGO DEL CLIENTE
+-------------------
+- Sostituisci il file logo.jpg con il logo del cliente
+  (quadrato, almeno 512x512 px, stesso nome "logo.jpg" consigliato)
+- Se usi un nome file diverso, scrivilo nel campo logo del blocco AZIENDA.
+- Poi rigenera le icone (favicon e icona Home) eseguendo:
+      python genera-icon.py
+  (richiede Python + Pillow:  pip install pillow)
+  Il logo in alto e quello sull'anteprima fattura si aggiornano da soli.
+- Lascia logo = "" per nascondere il logo.
+
+4) AGGIORNAMENTI (dopo aver modificato file esistenti)
+------------------------------------------------------
+Se cambi logo o codice e ricarichi sul telefono, i telefoni che hanno
+gia' installato l'app potrebbero tenere la vecchia cache per un po'.
+Per forzare l'aggiornamento: in sw.js cambia CACHE_VERSION
+(es. da fatture-lnx-v3 a fatture-lnx-v4).
+
+5) PUBBLICAZIONE
+----------------
+Carica TUTTI i file della cartella su un hosting https
+(es. Netlify, Vercel, GitHub Pages), mantenendo i nomi dei file.
+Senza https l'app funziona nel browser ma non si installa sul telefono.

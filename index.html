@@ -440,6 +440,10 @@
       font-size:16px;padding:11px 12px;min-height:44px;
     }
     textarea{min-height:72px;}
+    /* iOS: gli input data non si restringono sotto la larghezza intrinseca -> min-width:0 ovunque serve */
+    .field,.field-row>.field,fieldset.section{min-width:0;}
+    input[type=date]{min-width:0;max-width:100%;}
+    table.items-edit td{min-width:0;}
     .checkbox-line input[type=checkbox],.radio-group input[type=radio]{width:20px;height:20px;flex:none;}
     .btn{min-height:44px;}
 
@@ -477,7 +481,7 @@
     .col-sconto .sconto-group input{flex:1 1 auto;min-width:0;}
     .col-sconto .sconto-group select{flex:0 0 58px;width:58px;}
     .col-importo{padding-top:2px;font-size:.95rem;}
-    .col-remove{position:absolute;top:8px;right:8px;width:auto;}
+    table.items-edit .col-remove{position:absolute;top:8px;right:8px;width:auto;}
     .btn-remove-row{width:38px;height:38px;font-size:.95rem;}
 
     /* Anteprima fattura */
@@ -487,13 +491,13 @@
     .inv-doc{text-align:left;}
     table.inv-items{table-layout:fixed;width:100%;}
     table.inv-items th,table.inv-items td{font-size:.72rem;padding:6px 3px;overflow-wrap:break-word;}
-    table.inv-items th{font-size:.62rem;letter-spacing:0;overflow-wrap:normal;}
+    table.inv-items th{font-size:.56rem;letter-spacing:0;overflow-wrap:normal;overflow:hidden;}
     table.inv-items td.num{white-space:normal;font-size:.7rem;}
-    table.inv-items th:nth-child(1){width:31%;}
+    table.inv-items th:nth-child(1){width:29%;}
     table.inv-items th:nth-child(2){width:9%;}
-    table.inv-items th:nth-child(3){width:18%;}
-    table.inv-items th:nth-child(4){width:11%;}
-    table.inv-items th:nth-child(5){width:9%;}
+    table.inv-items th:nth-child(3){width:17%;}
+    table.inv-items th:nth-child(4){width:15%;}
+    table.inv-items th:nth-child(5){width:8%;}
     table.inv-items th:nth-child(6){width:22%;}
     .inv-summary table{min-width:0;width:100%;max-width:290px;}
     .inv-riepilogo-iva table{font-size:.75rem;}
@@ -710,9 +714,7 @@
 
 </div>
 
-<footer class="hint">
-Il seguente software è stato sviluppato da LNX Technologies <br> Contatti -- Telefono: 366-878-1188 -- E-mail: info.lnxtechnologies@gmail.com -- Anche su tutti i social media
-</footer>
+<footer class="hint" id="pageFooter"></footer>
 
 <!-- Barra azioni mobile (visibile solo su schermi piccoli) -->
 <nav class="mobile-actions" aria-label="Azioni fattura">
@@ -723,9 +725,13 @@ Il seguente software è stato sviluppato da LNX Technologies <br> Contatti -- Te
 
 <script>
 /* =========================================================================
-   DATI AZIENDALI — MODIFICA QUI I TUOI DATI
+   PERSONALIZZAZIONE — MODIFICA SOLO QUI (per rivendere a un cliente:
+   cambia questi dati e il logo, vedi ISTRUZIONI-PERSONALIZZAZIONE.txt)
    ========================================================================= */
 const AZIENDA = {
+  nomeApp        : "LNX FACTURES",  // nome app mostrato in alto e come titolo (non e' la ragione sociale fiscale)
+  logo           : "logo.jpg",      // file logo nella stessa cartella; "" per nasconderlo.
+                                    // Per rifare favicon/icona Home dal nuovo logo: esegui genera-icon.py
   ragioneSociale : "LNX Technologies",
   indirizzo      : "Verona",
   cap            : "",
@@ -758,7 +764,39 @@ const els = {
   btnAnteprimaM: document.getElementById('btnAnteprimaM'),
   btnInstall: document.getElementById('btnInstall'),
   installHint: document.getElementById('installHint'),
+  pageFooter: document.getElementById('pageFooter'),
 };
+
+/* Applica nome app, logo e footer dai dati in AZIENDA (blocco in alto) */
+function applicaBranding(){
+  const nomeApp = AZIENDA.nomeApp || AZIENDA.ragioneSociale || '';
+  if(nomeApp){
+    document.title = nomeApp;
+    const h1 = document.querySelector('.toolbar .brand h1');
+    if(h1) h1.textContent = nomeApp;
+    const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if(appleTitle) appleTitle.setAttribute('content', nomeApp);
+  }
+  const logoToolbar = document.querySelector('.logo-toolbar');
+  if(logoToolbar){
+    if(AZIENDA.logo){
+      logoToolbar.src = AZIENDA.logo;
+      logoToolbar.alt = nomeApp;
+      logoToolbar.style.display = '';
+    } else {
+      logoToolbar.style.display = 'none';
+    }
+  }
+  if(els.pageFooter){
+    const contatti = [];
+    if(AZIENDA.telefono) contatti.push('Telefono: ' + AZIENDA.telefono);
+    if(AZIENDA.email) contatti.push('E-mail: ' + AZIENDA.email);
+    let html = '';
+    if(AZIENDA.ragioneSociale) html += 'Il seguente software è stato sviluppato da ' + escapeHtml(AZIENDA.ragioneSociale);
+    if(contatti.length) html += (html ? ' <br> Contatti -- ' : '') + escapeHtml(contatti.join(' -- ')) + ' -- Anche su tutti i social media';
+    els.pageFooter.innerHTML = html;
+  }
+}
 
 const moneyFmt = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
 function formatMoney(n){ return moneyFmt.format(Number(n) || 0); }
@@ -977,7 +1015,7 @@ function renderPreview(){
   els.preview.innerHTML = `
     <div class="inv-header">
       <div class="inv-azienda">
-        <img class="logo-invoice" src="logo.jpg" alt="LNX FACTURES" width="72" height="72">
+        ${AZIENDA.logo ? `<img class="logo-invoice" src="${escapeHtml(AZIENDA.logo)}" alt="${escapeHtml(AZIENDA.nomeApp || AZIENDA.ragioneSociale)}" width="72" height="72">` : ''}
         <h2>${escapeHtml(AZIENDA.ragioneSociale)}</h2>
         <div class="meta">
           ${escapeHtml(AZIENDA.indirizzo)}, ${escapeHtml(AZIENDA.cap)} ${escapeHtml(AZIENDA.citta)} (${escapeHtml(AZIENDA.provincia)})<br>
@@ -1269,8 +1307,8 @@ async function generaXML() {
       <Sede>
         <Indirizzo>${escapeXml(AZIENDA.indirizzo)}</Indirizzo>
         <CAP>${AZIENDA.cap || '00000'}</CAP>
-        <Comune>${AZIENDA.citta || 'Verona'}</Comune>
-        <Provincia>${AZIENDA.provincia || 'VR'}</Provincia>
+        <Comune>${escapeXml(AZIENDA.citta) || 'N/A'}</Comune>
+        <Provincia>${escapeXml(AZIENDA.provincia) || 'XX'}</Provincia>
         <Nazione>IT</Nazione>
       </Sede>
       ${AZIENDA.email ? `<Contatti><Email>${escapeXml(AZIENDA.email)}</Email></Contatti>` : ''}
@@ -1437,6 +1475,7 @@ if(els.btnAnteprimaM) els.btnAnteprimaM.addEventListener('click', () => {
   }
 })();
 
+applicaBranding();
 impostaDefault();
 aggiungiRiga();
 aggiornaTutto();

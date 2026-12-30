@@ -6,7 +6,7 @@
    Per aggiornare la cache: cambia CACHE_VERSION. */
 'use strict';
 
-const CACHE_VERSION = 'fatture-lnx-v2';
+const CACHE_VERSION = 'fatture-lnx-v3';
 
 const APP_SHELL = [
   './',
@@ -25,7 +25,8 @@ const APP_SHELL = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION)
-      .then((cache) => cache.addAll(APP_SHELL))
+      // allSettled: un file mancante (es. logo rinominato per un cliente) non blocca l'installazione
+      .then((cache) => Promise.allSettled(APP_SHELL.map((u) => cache.add(u))))
       .then(() => self.skipWaiting())
   );
 });
